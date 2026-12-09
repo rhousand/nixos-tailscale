@@ -528,6 +528,89 @@
       }
     },
     {
+      "id": 13,
+      "type": "state-timeline",
+      "title": "Run history",
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((max by (etl_job) (etl_job_last_start_timestamp_seconds{etl_job=~\"$etl_job\"} > bool (etl_job_last_run_timestamp_seconds{etl_job=~\"$etl_job\"} or etl_job_last_start_timestamp_seconds{etl_job=~\"$etl_job\"} * 0))) == 1) - 2 or max by (etl_job) (etl_job_exit_code{etl_job=~\"$etl_job\"})",
+          "legendFormat": "{{etl_job}}",
+          "interval": "1m"
+        }
+      ],
+      "description": "Blue = running, green = last run succeeded, red = last run failed. Each band lasts until the next run. Runs shorter than the query step (\u22481m) may not show as blue.",
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        },
+        "perPage": 15
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "running",
+                  "color": "blue",
+                  "index": 0
+                },
+                "0": {
+                  "text": "OK",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 255,
+                "result": {
+                  "text": "FAILED",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
       "id": 6,
       "type": "stat",
       "title": "Time since last dbt build",
@@ -536,7 +619,7 @@
         "h": 5,
         "w": 24,
         "x": 0,
-        "y": 13
+        "y": 27
       },
       "datasource": {
         "type": "prometheus",
@@ -574,7 +657,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 18
+        "y": 32
       },
       "datasource": {
         "type": "prometheus",
@@ -606,7 +689,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 18
+        "y": 32
       },
       "datasource": {
         "type": "prometheus",
@@ -638,7 +721,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 26
+        "y": 40
       },
       "datasource": {
         "type": "prometheus",
@@ -676,7 +759,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 26
+        "y": 40
       },
       "datasource": {
         "type": "prometheus",
@@ -722,7 +805,7 @@
         "h": 12,
         "w": 10,
         "x": 0,
-        "y": 36
+        "y": 50
       },
       "datasource": {
         "type": "prometheus",
@@ -839,7 +922,7 @@
         "h": 12,
         "w": 14,
         "x": 10,
-        "y": 36
+        "y": 50
       },
       "datasource": {
         "type": "prometheus",

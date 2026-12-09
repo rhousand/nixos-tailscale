@@ -472,7 +472,7 @@
       "type": "state-timeline",
       "title": "Run history",
       "gridPos": {
-        "h": 10,
+        "h": 14,
         "w": 24,
         "x": 0,
         "y": 16
@@ -496,7 +496,8 @@
         "rowHeight": 0.8,
         "legend": {
           "showLegend": false
-        }
+        },
+        "perPage": 15
       },
       "fieldConfig": {
         "defaults": {
@@ -557,7 +558,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 30
       },
       "datasource": {
         "type": "prometheus",
