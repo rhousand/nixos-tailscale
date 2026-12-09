@@ -606,13 +606,13 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Files found / matched / routed / uploaded / written, bytes written, and BatchProcessor items (ADT ingest, gohealth, Humana MFT, vbm_views_to_s3). files_loaded (into Snowflake) is under Database. Blank = that job doesn't report that stage.",
+      "description": "Files found / excluded / matched / routed / uploaded / written, duplicates (file_dups: already-sent files skipped or re-sent, athena_837_to_hia_atom), bytes written, and BatchProcessor items (ADT ingest, gohealth, Humana MFT, vbm_views_to_s3). files_loaded (into Snowflake) is under Database. Blank = that job doesn't report that stage.",
       "targets": [
         {
           "refId": "A",
           "format": "table",
           "instant": true,
-          "expr": "max by (etl_job, stage) (etl_rows{etl_job=~\"$etl_job\", etl_job=~\"$category\", stage=~\"$stage\", stage=~\"files_(found|failed|matched|routed|uploaded|written)|bytes_.*|items_.*\"})"
+          "expr": "max by (etl_job, stage) (etl_rows{etl_job=~\"$etl_job\", etl_job=~\"$category\", stage=~\"$stage\", stage=~\"files_(found|failed|excluded|matched|routed|uploaded|written)|file_dups|bytes_.*|items_.*\"})"
         }
       ],
       "transformations": [
@@ -1078,7 +1078,7 @@
       "type": "state-timeline",
       "title": "Run history",
       "gridPos": {
-        "h": 10,
+        "h": 14,
         "w": 24,
         "x": 0,
         "y": 62
@@ -1095,14 +1095,15 @@
           "interval": "1m"
         }
       ],
-      "description": "Blue = running, green = last run succeeded, red = last run failed. Each band lasts until the next run. Runs shorter than the query step (≈1m) may not show as blue.",
+      "description": "Blue = running, green = last run succeeded, red = last run failed. Each band lasts until the next run. Runs shorter than the query step (\u22481m) may not show as blue.",
       "options": {
         "showValue": "never",
         "mergeValues": true,
         "rowHeight": 0.8,
         "legend": {
           "showLegend": false
-        }
+        },
+        "perPage": 15
       },
       "fieldConfig": {
         "defaults": {
@@ -1163,7 +1164,7 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 72
+        "y": 76
       },
       "datasource": {
         "type": "prometheus",
