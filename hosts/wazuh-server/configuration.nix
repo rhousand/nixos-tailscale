@@ -8,9 +8,11 @@
   # x86_64 because wazuh.cachix.org only carries the server stack for it.
   imports = ["${modulesPath}/virtualisation/amazon-image.nix"];
 
-  ec2.efi = true;
+  # Legacy BIOS boot, unlike the Graviton hosts (always UEFI, hence ec2.efi in
+  # ../../configuration.nix). The x86_64 NixOS AMI has a BIOS boot partition
+  # and no ESP, so GRUB must install to the disk, not to an EFI /boot.
+  ec2.efi = false;
   boot.loader.grub.configurationLimit = 2;
-  boot.loader.systemd-boot.configurationLimit = 2;
 
   # Must equal the nixosConfigurations attribute: autoUpgrade builds
   # `#${networking.hostName}`. The indexer, API and dashboard certificates also

@@ -386,7 +386,7 @@
           # Wazuh agent. First host in the rollout: set true once wazuh-server
           # is up (documentation/DeployWazuh.md 2.4).
           ./services/wazuh/agent.nix
-          {tryon.wazuhAgent.enable = false;}
+          {tryon.wazuhAgent.enable = true;}
           ({
             config,
             pkgs,
@@ -562,7 +562,7 @@
           ./services/monitoring/build-metrics.nix
           # Wazuh agent. Second in the rollout, after ts-mon1.
           ./services/wazuh/agent.nix
-          {tryon.wazuhAgent.enable = false;}
+          {tryon.wazuhAgent.enable = true;}
         ];
       };
     };
