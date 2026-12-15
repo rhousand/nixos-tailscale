@@ -25,6 +25,14 @@ let
   joelaptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL/bYGbi5MZNcgX05OKvfGuC2nqrTziDaLMacJfNCu91";
   buildserverUsers = [rhousand root-buildserver joe];
   buildserverSystems = [rhlaptop host-buildserver joelaptop];
+
+  # Wazuh server host key (cat /etc/ssh/ssh_host_ed25519_key.pub on the new
+  # instance). Placeholder until the instance exists: agenix cannot encrypt the
+  # wazuh-* secrets below, and `agenix --rekey` fails, until it is replaced.
+  wazuh-server = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPMDOOXobVQt4FiPZrqjau4PPAgAbOG/ywEt2Dhpw3Bn";
+  wazuhServer = users ++ [wazuh-server];
+  # The enrollment password is shared by the manager and every agent host.
+  wazuhAgents = [ts-mon1 host-buildserver ts-sn-stage11 ts-sn-stage12 ts-sn-stage13];
 in {
   "ts-sn-test11-tskey.age".publicKeys = users ++ systems;
   "ts-sn-test12-tskey.age".publicKeys = users ++ systems;
@@ -39,4 +47,17 @@ in {
   "ts-mon1-snowflake-key.age".publicKeys = users ++ [ ts-mon1 ];
   "ts-mon1-tailscale-env.age".publicKeys = users ++ [ ts-mon1 ];
   "grafana-secret-key.age".publicKeys = users ++ [ ts-mon1 ];
+
+  # Wazuh (hosts/wazuh-server/pki/gen-pki.sh creates all but the tskey).
+  "wazuh-server-tskey.age".publicKeys = wazuhServer;
+  "wazuh-node-key.age".publicKeys = wazuhServer;
+  "wazuh-admin-key.age".publicKeys = wazuhServer;
+  "wazuh-filebeat-key.age".publicKeys = wazuhServer;
+  "wazuh-admin-hash.age".publicKeys = wazuhServer;
+  "wazuh-admin-password.age".publicKeys = wazuhServer;
+  "wazuh-kibanaserver-hash.age".publicKeys = wazuhServer;
+  "wazuh-kibanaserver-password.age".publicKeys = wazuhServer;
+  "wazuh-api-wazuh-password.age".publicKeys = wazuhServer;
+  "wazuh-api-wui-password.age".publicKeys = wazuhServer;
+  "wazuh-enroll-password.age".publicKeys = wazuhServer ++ wazuhAgents;
 }

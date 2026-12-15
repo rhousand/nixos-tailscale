@@ -11,6 +11,11 @@
     agenix.url = "github:ryantm/agenix";
     agenix.inputs.nixpkgs.follows = "nixpkgs";
     harmonia.url = "github:nix-community/harmonia";
+    # Wazuh SIEM: server stack on wazuh-server, agent on the fleet. No
+    # nixpkgs.follows -- its own pin keeps store paths equal to wazuh.cachix.org.
+    # Moves with the weekly `nix flake update`; wazuh-server upgrades at 22:00,
+    # before the agents at 02:00 (documentation/DeployWazuh.md).
+    wazuh.url = "git+https://github.com/nealfennimore/wazuh-nixos";
     #home-manager.url = "github:nix-community/home-manager-24.05";
     #home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -46,6 +51,8 @@
       tsKeyAgeFile ? "secrets/${hostName}-tskey.age",
       bootEfiSplit ? true,
       monitoring ? true,
+      # Wazuh agent enrolled with wazuh-server (services/wazuh/agent.nix).
+      wazuh ? false,
     }:
       lib.nixosSystem {
         system = "aarch64-linux";
@@ -58,6 +65,10 @@
             ./services/maintenance.nix
           ]
           ++ lib.optional bootEfiSplit ./boot-efi-split.nix
+          ++ lib.optionals wazuh [
+            ./services/wazuh/agent.nix
+            {tryon.wazuhAgent.enable = true;}
+          ]
           ++ [
             ({
               config,
@@ -372,6 +383,10 @@
           # manual remount of the ESP to /boot/efi before its first rebuild
           # that includes this module.
           ./boot-efi-split.nix
+          # Wazuh agent. First host in the rollout: set true once wazuh-server
+          # is up (documentation/DeployWazuh.md 2.4).
+          ./services/wazuh/agent.nix
+          {tryon.wazuhAgent.enable = false;}
           ({
             config,
             pkgs,
@@ -488,6 +503,40 @@
         #          })
         #        ];
         #      };
+      # __        __            _
+      # \ \      / /_ _ _____  _| |__
+      #  \ \ /\ / / _` |_  / | | | '_ \
+      #   \ V  V / (_| |/ /| |_| | | | |
+      #    \_/\_/ \__,_/___|\__,_|_| |_|
+      #
+      # All-in-one Wazuh SIEM: indexer, manager and dashboard (t3.xlarge, x86_64).
+      # Agents enroll over the tailnet; the dashboard is at
+      # https://wazuh-server.tail21a653.ts.net/ via tailscale serve.
+      # Plan and rollout: documentation/DeployWazuh.md.
+      wazuh-server = lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = {inherit inputs;};
+        modules = [
+          ./services/maintenance.nix
+          ./hosts/wazuh-server/configuration.nix
+          ./hosts/wazuh-server/secrets.nix
+          ./hosts/wazuh-server/tailscale.nix
+          ./hosts/wazuh-server/wazuh-indexer.nix
+          ./hosts/wazuh-server/wazuh-server.nix
+          ./hosts/wazuh-server/wazuh-dashboard.nix
+          ./hosts/wazuh-server/tailscale-serve.nix
+          ./hosts/wazuh-server/ism-retention.nix
+          ./services/monitoring/node-exporter.nix
+          ./services/monitoring/build-metrics.nix
+          {
+            nixpkgs.overlays = [
+              (self: super: {
+                unstable = nixos-unstable.legacyPackages.${super.stdenv.hostPlatform.system};
+              })
+            ];
+          }
+        ];
+      };
       #  ____        _ _     _
       # | __ ) _   _(_) | __| | ___ _ __
       # |  _ \| | | | | |/ _` |/ _ \ '__|
@@ -511,6 +560,9 @@
           ./hosts/nixos-builder/aws-monitoring.nix
           ./hosts/nixos-builder/harmonia.nix
           ./services/monitoring/build-metrics.nix
+          # Wazuh agent. Second in the rollout, after ts-mon1.
+          ./services/wazuh/agent.nix
+          {tryon.wazuhAgent.enable = false;}
         ];
       };
     };

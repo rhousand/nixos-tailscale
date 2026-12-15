@@ -1,0 +1,42 @@
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}: let
+  cfg = config.tryon.wazuhAgent;
+in {
+  # Wazuh agent for fleet hosts. Imported everywhere it may run, enabled per
+  # host so the rollout is one line each (documentation/DeployWazuh.md 2.4).
+  # Never import on wazuh-server: the agent and manager both own /var/ossec.
+  imports = [inputs.wazuh.nixosModules.wazuh-agent];
+
+  options.tryon.wazuhAgent.enable = lib.mkEnableOption "the Wazuh agent, enrolled with wazuh-server";
+
+  config = lib.mkIf cfg.enable {
+    # Shared authd enrollment password; recipients in secrets/secrets.nix. Each
+    # host's existing age.identityPaths decrypts it.
+    age.secrets.wazuh-enroll-password = {
+      file = ../../secrets/wazuh-enroll-password.age;
+      owner = "root";
+      group = "root";
+      mode = "0400";
+    };
+
+    services.wazuh-agent = {
+      enable = true;
+      # The flake's own build, so the store path matches wazuh.cachix.org
+      # (cached for x86_64 and aarch64).
+      package = inputs.wazuh.packages.${pkgs.stdenv.hostPlatform.system}.wazuh-agent;
+      manager.host = "wazuh-server.tail21a653.ts.net";
+      registration.caFile = "${../../hosts/wazuh-server/pki/ca.crt}";
+      agentAuthPasswordFile = config.age.secrets.wazuh-enroll-password.path;
+    };
+
+    nix.settings = {
+      substituters = ["https://wazuh.cachix.org"];
+      trusted-public-keys = ["wazuh.cachix.org-1:NflEnqc62gXNPSzRtdOmuzDyfGK7yrTc6C2znraX3B8="];
+    };
+  };
+}
