@@ -48,6 +48,7 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJZNU40s+Q5p6/UeRkbk1sUv+RQmE9hBdK7wnKXXRIKz root@ts-mon1"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDC+AWXzmNboEGbn1Z3zjrgzidZPQt/5j6lEdPRzejGZ root@ts-sn-stage12"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDklQzuZhTxSJ6lmppsoIiw5CA1Sbg14tXU6emMDepWy root@ts-sn-stage13"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHdk+4rwk4WgFCpGENjlOU5n0YZjApVJVFmXmETsj0cx root@wazuh-server"
     ];
   };
 
