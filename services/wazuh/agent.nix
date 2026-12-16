@@ -32,6 +32,12 @@ in {
       manager.host = "wazuh-server.tail21a653.ts.net";
       registration.caFile = "${../../hosts/wazuh-server/pki/ca.crt}";
       agentAuthPasswordFile = config.age.secrets.wazuh-enroll-password.path;
+      # No SCA. Wazuh has no NixOS policy, so agents fall back to the generic
+      # CIS Distribution Independent Linux benchmark, whose checks assume FHS
+      # paths and a conventional /etc and mostly false-fail here. Host
+      # hardening is declared in Nix instead. A NixOS-specific SCA policy is
+      # the way back (documentation/DeployWazuh.md).
+      sca.enable = false;
     };
 
     nix.settings = {
