@@ -38,6 +38,19 @@ in {
       # hardening is declared in Nix instead. A NixOS-specific SCA policy is
       # the way back (documentation/DeployWazuh.md).
       sca.enable = false;
+      # No rootcheck port probe. It counts a port as in use when bind() fails
+      # for any reason, then looks for it in `netstat -an`. syscheckd runs as
+      # `wazuh` with no capabilities, so every port below 1024 fails with
+      # EACCES, and there is no netstat to cross-check: every privileged port
+      # alerts as "hidden" (rule 510). The other rootcheck checks stay on, and
+      # syscollector still inventories the ports that really listen.
+      extraConfig = ''
+        <ossec_config>
+          <rootcheck>
+            <check_ports>no</check_ports>
+          </rootcheck>
+        </ossec_config>
+      '';
     };
 
     nix.settings = {
